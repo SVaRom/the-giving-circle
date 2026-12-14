@@ -23,15 +23,15 @@ Reciprocal exchanges between families are allowed. The restriction applies to tw
 
 ## Repository layout
 
-| Path | Purpose |
-| --- | --- |
-| `public/` | Static interface, API client, and development configuration |
-| `apps-script/` | Google Sheets API service and Apps Script manifest |
-| `scripts/build-pages.mjs` | Builds a public-only Pages artifact |
-| `core.mjs` | Identity normalization, draw generation, and validation |
-| `server.mjs`, `excel.mjs` | Local Excel-based preview |
-| `test/` | Draw, API transport, and Apps Script behavior tests |
-| `AGENTS.md` | Repository coding and data-handling conventions |
+| Path                      | Purpose                                                     |
+| ------------------------- | ----------------------------------------------------------- |
+| `public/`                 | Static interface, API client, and development configuration |
+| `apps-script/`            | Google Sheets API service and Apps Script manifest          |
+| `scripts/build-pages.mjs` | Builds a public-only Pages artifact                         |
+| `core.mjs`                | Identity normalization, draw generation, and validation     |
+| `server.mjs`, `excel.mjs` | Local Excel-based preview                                   |
+| `test/`                   | Draw, API transport, and Apps Script behavior tests         |
+| `AGENTS.md`               | Repository coding and data-handling conventions             |
 
 Participant data, family messages, spreadsheet files, local consultation records, credentials, and generated deployment output are excluded from Git.
 
@@ -39,24 +39,24 @@ Participant data, family messages, spreadsheet files, local consultation records
 
 Use the `Intercambio` tab. Row 1 contains these headers in this exact order:
 
-| Column | Value |
-| --- | --- |
-| A | Participant ID |
-| B | Nombre |
-| C | Familia |
-| D | Recipient ID |
-| E | Le tocó |
-| F | Familia del destinatario |
-| G | Ya salió sorteado — Boolean |
-| H | Consultó resultado — Boolean |
-| I | Primera consulta (CDMX) — Date/time |
-| J | Última consulta (CDMX) — Date/time |
-| K | Consultas — Number |
-| L | Última solicitud — Retry identifier |
+| Column | Value                               |
+| ------ | ----------------------------------- |
+| A      | Participant ID                      |
+| B      | Nombre                              |
+| C      | Familia                             |
+| D      | Recipient ID                        |
+| E      | Le tocó                             |
+| F      | Familia del destinatario            |
+| G      | Ya salió sorteado — Boolean         |
+| H      | Consultó resultado — Boolean        |
+| I      | Primera consulta (CDMX) — Date/time |
+| J      | Última consulta (CDMX) — Date/time  |
+| K      | Consultas — Number                  |
+| L      | Última solicitud — Retry identifier |
 
 Columns A, D, and L can be hidden for convenience. Hiding a column is not access control. Keep the entire spreadsheet private and share the website link with participants.
 
-The selected assignment is imported once. The web app contains no draw, reset, or participant-list endpoint. Before writing a consultation, it validates the entire draw and checks its signature against the originally configured assignment. Edits that alter that assignment cause the service to refuse the request instead of silently revealing a new recipient.
+The initial selected assignment is imported once. The public web API contains no draw, reset, administration, or participant-list endpoint. Before writing a consultation, it validates the entire draw and checks its signature against the currently authorized assignment. Edits outside the administration panel cause the service to refuse the request instead of silently revealing a new recipient.
 
 Consultation writes use a script lock. Repeated requests with the same last request identifier do not increment the counter twice. A new consultation preserves the first timestamp and updates the last timestamp and count. Dates use `America/Mexico_City`.
 
@@ -64,15 +64,26 @@ Consultation writes use a script lock. Repeated requests with the same last requ
 
 1. Open the prepared spreadsheet and choose **Extensions → Apps Script**.
 2. Replace `Code.gs` with `apps-script/Code.gs` from this repository.
-3. In **Project Settings**, enable the `appsscript.json` manifest and use `apps-script/appsscript.json`.
+3. Add an HTML file named `Admin` with the contents of `apps-script/Admin.html`. In **Project Settings**, enable the `appsscript.json` manifest and use `apps-script/appsscript.json`.
 4. Run `configureProject` once from the script editor and authorize access to the spreadsheet. The function records the bound spreadsheet ID and the selected draw signature in Script Properties. It refuses to overwrite a different configured draw.
 5. Choose **Deploy → New deployment → Web app**.
 6. Set **Execute as: Me** and **Who has access: Anyone**. Only the web app is publicly callable; keep the Google Sheet private.
 7. Copy the deployment URL ending in `/exec`. The `/dev` URL is for editors and must not be used on the public website.
 
-The owner must authorize the script. The service uses spreadsheet access and does not expose OAuth tokens to the browser. An account or organization policy may restrict anonymous web app deployments.
+The owner must authorize the script. The project uses spreadsheet access, the owner's email identity, and the bound Sheets sidebar. It does not expose OAuth tokens to the browser. An account or organization policy may restrict anonymous web app deployments.
 
 To update the service, edit its code and create a new version of the same deployment. Keep Script Properties and the selected Sheet data intact. Do not rerun a draw as part of a deployment.
+
+## Private administration panel
+
+After configuration, reload the spreadsheet and choose **Intercambio → Administrar intercambio**. The sidebar contains two buttons:
+
+- **Agregar participante:** adds a name and family to the `Participantes` roster. The new entry remains pending and the active draw continues working as before.
+- **Resortear:** deliberately generates a new assignment using the whole roster, validates the rules, creates a `Respaldo …` copy of the active sheet, and replaces the active draw. Consultation timestamps and counts start over for the new draw.
+
+Only the spreadsheet owner's verified signed-in email can use these actions. Anonymous website visitors cannot add participants or reshuffle through the public API. Duplicate people are rejected after case/accent/whitespace normalization. An impossible roster leaves the active draw unchanged.
+
+The owner confirms a reshuffle in the sidebar before it runs. Repeating the same reshuffle request identifier does not generate a second draw. A deliberate new shuffle changes what existing participants will see on their next visit, so do it before announcing the exchange or let the family know that results changed. Neither action sends messages automatically.
 
 ## Publish on GitHub Pages
 
@@ -114,7 +125,7 @@ The chosen third mix is kept locally in `privado/sorteo-para-publicar.json` and 
 npm test
 ```
 
-Tests cover identity normalization, homonyms, valid and impossible draws, one recipient per participant, family restrictions, reciprocal-pair rejection, stable reconsultation, timestamp preservation, retry handling, lock contention, changed-draw refusal, and local/remote API transport.
+Tests cover identity normalization, homonyms, valid and impossible draws, one recipient per participant, family restrictions, reciprocal-pair rejection, stable reconsultation, timestamp preservation, retry handling, lock contention, changed-draw refusal, local/remote API transport, owner-only administration, pending additions, backups, and idempotent reshuffles.
 
 The Apps Script tests use a bounded mock of Google services. Passing them does not prove that a Google authorization, anonymous deployment, cross-origin response, or GitHub Pages deployment works. Verify those against the actual deployed services before sharing the website.
 

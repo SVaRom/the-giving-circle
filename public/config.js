@@ -1,1 +1,1 @@
-export const appConfig = Object.freeze({ appsScriptUrl: '' });
+export const appConfig = Object.freeze({ appsScriptUrl: "" });

@@ -1,20 +1,103 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#123e35"><meta name="description" content="Consulta tu intercambio familiar y descubre a quién te toca regalarle."><title>Intercambio Vargas</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script></head>
-<body>
-<header><a class="brand" href="./">V<span class="brand-dot">✦</span> Familia Vargas</a><span id="mode" class="badge">Intercambio familiar</span></header>
-<main>
-  <section class="intro"><span class="eyebrow">UN DETALLE, UNA SORPRESA</span><h1>El mejor regalo<br>es compartir<span class="accent">.</span></h1><p>La suerte ya hizo su parte.<br>Descubre a quién te toca regalarle y guarda el secreto.</p><div class="gift" aria-hidden="true"><div class="spark spark-one">✦</div><div class="spark spark-two">✧</div><div class="bow"><i></i><i></i></div><div class="lid"></div><div class="box"></div><div class="ribbon"></div></div><div class="small-note">Un regalo para cada persona.<br>Una sorpresa entre familias.</div></section>
-  <section class="card" aria-labelledby="card-title">
-    <div class="card-top"><span class="eyebrow">TU INTERCAMBIO</span><span class="seal" aria-hidden="true">✦</span></div>
-    <div id="selection"><h2 id="card-title">¿Quién eres?</h2><p class="description">Escribe tu nombre y familia tal como aparecen en el mensaje que recibiste.</p>
-      <form id="form"><label for="name">Tu nombre y familia</label><input id="name" type="text" required disabled maxlength="150" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Escribe tu nombre y familia">
-      <div id="family-wrap" hidden><label for="family">Tu familia</label><p class="field-hint">Hay más de una persona con tu nombre. Elige tu familia.</p><select id="family"><option value="">Selecciona tu familia</option></select></div>
-      <p id="confirmation" class="confirmation" hidden></p><button id="submit" disabled>Ver quién me tocó</button></form>
-      <p class="revisit">¿Ya lo habías visto? Puedes consultarlo otra vez.<br>Tu resultado será siempre el mismo.</p>
-    </div>
-    <div id="result" hidden aria-live="polite"><span class="result-icon" aria-hidden="true">✧</span><p id="greeting"></p><h2 class="result-title">Te toca regalarle a</h2><p id="recipient" class="recipient"></p><p id="recipient-family" class="recipient-family"></p><div class="secret">Guarda el secreto y prepara un bonito detalle.</div><button id="back" class="secondary" type="button">Cerrar resultado</button></div>
-    <p id="error" class="error" role="alert" hidden></p>
-  </section>
-</main><footer>Hecho para celebrar en familia <span aria-hidden="true">✦</span> Intercambio Vargas</footer>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#123e35" />
+    <meta
+      name="description"
+      content="Consulta tu intercambio familiar y descubre a quién te toca regalarle."
+    />
+    <title>Intercambio Vargas</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"
+        >V<span class="brand-dot">✦</span> Familia Vargas</a
+      ><span id="mode" class="badge">Intercambio familiar</span>
+    </header>
+    <main>
+      <section class="intro">
+        <span class="eyebrow">UN DETALLE, UNA SORPRESA</span>
+        <h1>El mejor regalo<br />es compartir<span class="accent">.</span></h1>
+        <p>
+          La suerte ya hizo su parte.<br />Descubre a quién te toca regalarle y
+          guarda el secreto.
+        </p>
+        <div class="gift" aria-hidden="true">
+          <div class="spark spark-one">✦</div>
+          <div class="spark spark-two">✧</div>
+          <div class="bow"><i></i><i></i></div>
+          <div class="lid"></div>
+          <div class="box"></div>
+          <div class="ribbon"></div>
+        </div>
+        <div class="small-note">
+          Un regalo para cada persona.<br />Una sorpresa entre familias.
+        </div>
+      </section>
+      <section class="card" aria-labelledby="card-title">
+        <div class="card-top">
+          <span class="eyebrow">TU INTERCAMBIO</span
+          ><span class="seal" aria-hidden="true">✦</span>
+        </div>
+        <div id="selection">
+          <h2 id="card-title">¿Quién eres?</h2>
+          <p class="description">
+            Escribe tu nombre y familia tal como aparecen en el mensaje que
+            recibiste.
+          </p>
+          <form id="form">
+            <label for="name">Tu nombre y familia</label
+            ><input
+              id="name"
+              type="text"
+              required
+              disabled
+              maxlength="150"
+              autocomplete="off"
+              autocapitalize="words"
+              spellcheck="false"
+              placeholder="Escribe tu nombre y familia"
+            />
+            <div id="family-wrap" hidden>
+              <label for="family">Tu familia</label>
+              <p class="field-hint">
+                Hay más de una persona con tu nombre. Elige tu familia.
+              </p>
+              <select id="family">
+                <option value="">Selecciona tu familia</option>
+              </select>
+            </div>
+            <p id="confirmation" class="confirmation" hidden></p>
+            <button id="submit" disabled>Ver quién me tocó</button>
+          </form>
+          <p class="revisit">
+            ¿Ya lo habías visto? Puedes consultarlo otra vez.<br />Tu resultado
+            será siempre el mismo.
+          </p>
+        </div>
+        <div id="result" hidden aria-live="polite">
+          <span class="result-icon" aria-hidden="true">✧</span>
+          <p id="greeting"></p>
+          <h2 class="result-title">Te toca regalarle a</h2>
+          <p id="recipient" class="recipient"></p>
+          <p id="recipient-family" class="recipient-family"></p>
+          <div class="secret">
+            Guarda el secreto y prepara un bonito detalle.
+          </div>
+          <button id="back" class="secondary" type="button">
+            Cerrar resultado
+          </button>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+      </section>
+    </main>
+    <footer>
+      Hecho para celebrar en familia
+      <span aria-hidden="true">✦</span> Intercambio Vargas
+    </footer>
+  </body>
+</html>

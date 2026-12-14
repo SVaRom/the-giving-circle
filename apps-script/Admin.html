@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <base target="_top" />
+    <style>
+      body {
+        margin: 0;
+        padding: 20px;
+        font:
+          14px/1.5 Arial,
+          sans-serif;
+        color: #173e35;
+      }
+      h1 {
+        font-size: 21px;
+        margin: 0 0 12px;
+      }
+      p {
+        color: #53645c;
+      }
+      label {
+        display: block;
+        font-weight: bold;
+        margin: 16px 0 6px;
+      }
+      input {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #b9c9bf;
+        border-radius: 7px;
+        font: inherit;
+      }
+      button {
+        width: 100%;
+        border: 0;
+        border-radius: 7px;
+        padding: 12px;
+        margin-top: 16px;
+        background: #173e35;
+        color: white;
+        font: inherit;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      .danger {
+        background: #a13e2b;
+      }
+      .divider {
+        margin-top: 28px;
+        border-top: 1px solid #dce5de;
+        padding-top: 12px;
+      }
+      #status {
+        white-space: pre-line;
+      }
+      #status[data-error="true"] {
+        color: #a13e2b;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Administrar intercambio</h1>
+    <p id="summary">Cargando participantes…</p>
+    <form id="participant-form">
+      <label for="participant-name">Nombre</label>
+      <input id="participant-name" required maxlength="80" autocomplete="off" />
+      <label for="participant-family">Familia</label>
+      <input
+        id="participant-family"
+        required
+        maxlength="120"
+        autocomplete="off"
+      />
+      <button id="add-participant" disabled>Agregar participante</button>
+    </form>
+    <p>
+      Los nuevos participantes quedan pendientes hasta que decidas resortear.
+    </p>
+    <div class="divider">
+      <button id="reshuffle" class="danger" type="button" disabled>
+        Resortear
+      </button>
+      <p>
+        Genera un reparto nuevo con toda la lista y guarda una copia del
+        anterior.
+      </p>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <script>
+      const getElement = (id) => document.getElementById(id);
+      function setBusy(busy) {
+        for (const id of [
+          "add-participant",
+          "reshuffle",
+          "participant-name",
+          "participant-family",
+        ])
+          getElement(id).disabled = busy;
+      }
+      function showSummary(summary) {
+        getElement("summary").textContent =
+          `${summary.activeCount} participantes en el sorteo actual. ${summary.pendingCount} pendientes para el siguiente.`;
+        setBusy(false);
+      }
+      function showError(error) {
+        getElement("status").textContent =
+          error.message || "No se pudo completar la operación.";
+        getElement("status").dataset.error = "true";
+        setBusy(false);
+      }
+      getElement("participant-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        setBusy(true);
+        getElement("status").textContent = "Agregando participante…";
+        getElement("status").dataset.error = "false";
+        google.script.run
+          .withSuccessHandler((summary) => {
+            getElement("participant-form").reset();
+            showSummary(summary);
+            getElement("status").textContent =
+              "Participante agregado. Se incluirá cuando decidas resortear.";
+          })
+          .withFailureHandler(showError)
+          .addParticipant({
+            name: getElement("participant-name").value,
+            family: getElement("participant-family").value,
+          });
+      });
+      getElement("reshuffle").addEventListener("click", () => {
+        if (
+          !confirm(
+            "Esto cambiará las asignaciones y reiniciará el registro de consultas. Se guardará un respaldo del sorteo actual. ¿Quieres resortear?",
+          )
+        )
+          return;
+        setBusy(true);
+        getElement("status").textContent = "Generando un nuevo sorteo…";
+        getElement("status").dataset.error = "false";
+        google.script.run
+          .withSuccessHandler((summary) => {
+            showSummary(summary);
+            getElement("status").textContent =
+              `Nuevo sorteo guardado. Respaldo anterior: ${summary.backupName || "ya guardado"}.`;
+          })
+          .withFailureHandler(showError)
+          .reshuffleExchange(crypto.randomUUID());
+      });
+      google.script.run
+        .withSuccessHandler(showSummary)
+        .withFailureHandler(showError)
+        .getAdministrationSummary();
+    </script>
+  </body>
+</html>

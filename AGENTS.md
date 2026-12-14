@@ -5,6 +5,7 @@
 - Prefer code that explains its intent through descriptive names and small, focused functions. Add a docblock only when it explains a non-obvious reason or contract.
 - Keep the family-facing interface and messages in Spanish.
 - Preserve the selected draw. Viewing results, restarting services, and deploying must never reshuffle assignments.
+- A deliberate reshuffle is allowed only through the owner-authenticated Sheets administration panel. Keep pending participants separate from the active draw and back up the active sheet before replacement.
 - Validate one giver and one recipient per participant, no assignments within a family, and no reciprocal person-to-person pairs.
 - Normalize identity matching consistently: ignore case, diacritics, repeated whitespace, and leading/trailing whitespace.
 - Keep participant names, family messages, spreadsheet exports, assignments, logs, and credentials out of Git and the Pages artifact.
