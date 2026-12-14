@@ -1,0 +1,16 @@
+node_modules
+privado/
+dist/
+output/
+*.xlsx
+*.csv
+*.tsv
+*.inspect.ndjson
+*.log
+.env
+.env.*
+.clasp.json
+.clasprc.json
+Mensajes para las familias.txt
+Iniciar pruebas.command
+.DS_Store

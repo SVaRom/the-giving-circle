@@ -1,0 +1,1 @@
+{"name":"the-giving-circle","version":"1.0.0","private":true,"type":"module","description":"A family gift exchange with persistent assignments, private lookups, and Google Sheets consultation tracking.","engines":{"node":">=22"},"scripts":{"start":"node server.mjs","test":"node --test test/*.test.mjs","build:pages":"node scripts/build-pages.mjs"}}
