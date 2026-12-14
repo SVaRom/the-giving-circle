@@ -184,6 +184,21 @@ label {
   font-size: 0.9rem;
   margin: 20px 0 10px;
 }
+input {
+  width: 100%;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #bccbc2;
+  border-radius: 10px;
+  background: #f7f9f7;
+  color: var(--green);
+  font: inherit;
+  line-height: 1.5;
+}
+input::placeholder {
+  color: #6b7b73;
+  opacity: 1;
+}
 select {
   width: 100%;
   font: inherit;
@@ -223,6 +238,7 @@ button:disabled {
   cursor: wait;
 }
 button:focus-visible,
+input:focus-visible,
 select:focus-visible,
 a:focus-visible {
   outline: 3px solid #d37755;
