@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { createHash } from "node:crypto";
 
 const endpoint = process.env.APPS_SCRIPT_URL;
 if (!endpoint)
@@ -22,12 +23,28 @@ await fs.mkdir(output, { recursive: true });
 for (const existing of await fs.readdir(output)) {
   await fs.rm(path.join(output, existing), { recursive: true, force: true });
 }
-for (const file of ["index.html", "app.js", "api.js", "style.css"]) {
-  await fs.copyFile(path.join(root, "public", file), path.join(output, file));
+const assetVersions = new Map();
+for (const file of ["style.css", "config.js", "api.js", "app.js"]) {
+  let content =
+    file === "config.js"
+      ? `export const appConfig = Object.freeze(${JSON.stringify({ appsScriptUrl: url.href })});\n`
+      : await fs.readFile(path.join(root, "public", file), "utf8");
+  for (const [dependency, version] of assetVersions) {
+    content = content.replaceAll(
+      `./${dependency}`,
+      `./${dependency}?v=${version}`,
+    );
+  }
+  await fs.writeFile(path.join(output, file), content);
+  assetVersions.set(
+    file,
+    createHash("sha256").update(content).digest("hex").slice(0, 12),
+  );
 }
-await fs.writeFile(
-  path.join(output, "config.js"),
-  `export const appConfig = Object.freeze(${JSON.stringify({ appsScriptUrl: url.href })});\n`,
-);
+let index = await fs.readFile(path.join(root, "public", "index.html"), "utf8");
+for (const [file, version] of assetVersions) {
+  index = index.replaceAll(`./${file}`, `./${file}?v=${version}`);
+}
+await fs.writeFile(path.join(output, "index.html"), index);
 await fs.writeFile(path.join(output, ".nojekyll"), "");
 console.log("GitHub Pages artifact ready: public interface only.");

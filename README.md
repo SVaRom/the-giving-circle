@@ -103,6 +103,8 @@ Build locally with:
 APPS_SCRIPT_URL='https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec' npm run build:pages
 ```
 
+Production CSS and JavaScript include content-based versions, including module dependencies, so returning visitors receive updated assets after a deployment.
+
 Static asset links are relative, so the interface works under a Pages project path such as `/the-giving-circle/`. Cross-origin Apps Script calls use a plain-text POST body to avoid a JSON preflight request; the response follows Google's Content Service redirect.
 
 ## Local Excel preview
